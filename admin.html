@@ -1,374 +1,335 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b22">
+<meta name="theme-color" content="#15171c">
 <title>NameCraft CMS - Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
+:root{--bg:#15171c;--panel:#1d2027;--input:#16181e;--line:#2e323c;--text:#e4e5e9;--muted:#9a9fab;--accent:#c9a15a;--accent-text:#1b1710;--danger:#d9707a;--ok:#7fb592}
 *{box-sizing:border-box}
-body{margin:0;background:#080b22;color:#f5f6ff;font-family:Arial,sans-serif}
-header{padding:22px;background:linear-gradient(120deg,#6a00ff,#00c6ff)}
-header h1{margin:0;font-size:25px}
-.container{max-width:1100px;margin:24px auto;padding:0 16px}
-.card{background:#121832;border:1px solid #293354;border-radius:14px;padding:20px;margin:16px 0}
-h2{color:#00d9ff;margin-top:0}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;background:#080f27;color:white;border:1px solid #344264;border-radius:8px;font:inherit}
-input[type=color]{height:48px;padding:4px}
-input[type=range]{accent-color:#8b75ff}
-textarea{min-height:80px;resize:vertical}
-label{display:block;margin-top:8px;color:#c8d5ff}
-button{border:0;border-radius:8px;padding:11px 15px;margin:4px 4px 4px 0;background:linear-gradient(120deg,#7650ff,#00aeea);color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.danger{background:#b92b42}
-.secondary{background:#293354}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.stat{background:#080f27;padding:18px;border-radius:10px;border:1px solid #293354}
-.stat strong{font-size:27px;display:block;color:#00d9ff;margin-bottom:5px}
-.item{padding:14px;background:#080f27;border:1px solid #293354;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
-.item small{display:block;color:#b9c7e9;margin:7px 0}
-.item h3{color:#00eaff}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#loginScreen{position:fixed;inset:0;background:#080b22;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
-.loginBox{width:100%;max-width:400px;background:#121832;padding:25px;border:1px solid #344264;border-radius:15px}
-.muted{color:#aebce0;font-size:13px;line-height:1.6}
-#message{padding:12px;background:#080f27;border-radius:8px;display:none;white-space:pre-wrap;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{margin:0 0 12px;line-height:1.3}
+h1{font-size:22px}h2{font-size:17px}h3{font-size:14px}
+input,textarea,select{width:100%;padding:10px 12px;margin:5px 0 14px;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit}
+input[type=color]{height:44px;padding:4px;cursor:pointer}
+input[type=range]{accent-color:var(--accent);padding:0}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted)}
+button{border:1px solid var(--accent);border-radius:8px;padding:9px 16px;background:var(--accent);color:var(--accent-text);font:600 14px system-ui,sans-serif;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+button.danger{background:transparent;color:var(--danger);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-#colorLivePreview{transition:background .3s ease;overflow:hidden}
-@keyframes namecraftRGB{
-0%{background-color:rgb(255,0,80)}
-25%{background-color:rgb(100,0,255)}
-50%{background-color:rgb(0,180,255)}
-75%{background-color:rgb(0,220,130)}
-100%{background-color:rgb(255,0,80)}
-}
-@media(max-width:650px){
-.grid{grid-template-columns:1fr}
-header h1{font-size:20px}
-.card{padding:15px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+ 
+#loginScreen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:var(--bg);overflow:auto}
+.loginBox{width:100%;max-width:380px;margin:0}
+.loginBox button{width:100%}
+ 
+#adminPanel{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:700;font-size:18px;padding:0 10px 18px}
+aside button{background:transparent;border-color:transparent;color:var(--muted);text-align:left;white-space:nowrap}
+aside button.active{background:#2a2e37;color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+aside .bottom{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+main{padding:28px;max-width:1100px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.stats .card{margin:0}
+.stats strong{display:block;font-size:30px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.item>div:first-child{min-width:0}
+.item small{display:block;color:var(--muted)}
+.bar{height:6px;background:var(--input);border-radius:4px;margin:4px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+#message{position:fixed;right:16px;bottom:16px;z-index:20;max-width:min(380px,calc(100% - 32px));padding:12px 16px;background:#2a2e37;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:8px;overflow-wrap:anywhere}
+#message.error{border-left-color:var(--danger)}
+#colorLivePreview{min-height:170px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;text-shadow:0 1px 4px #000}
+@keyframes namecraftRGB{0%,100%{background-color:rgb(255,0,80)}25%{background-color:rgb(100,0,255)}50%{background-color:rgb(0,180,255)}75%{background-color:rgb(0,220,130)}}
+ 
+/* polish */
+body{-webkit-font-smoothing:antialiased}
+h1{font-size:24px;letter-spacing:-.02em}
+.card{border-radius:14px;box-shadow:0 1px 2px #0006,0 8px 24px #0002;padding:22px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px #c9a15a2e}
+button{transition:filter .15s,background .15s}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+aside button{display:flex;align-items:center;gap:10px}
+aside button:hover{background:#252933;color:var(--text)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-text);font-weight:800}
+main{margin:0 auto;max-width:1180px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.topbar p{margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status.ok::before{background:var(--ok)}
+.status.bad::before{background:var(--danger)}
+.stats .card{display:flex;align-items:center;gap:16px}
+.icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#c9a15a1f;color:var(--accent)}
+.icon svg{width:22px;height:22px}
+.stats strong{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+#nameList .item:hover{background:#ffffff08}
+#nameList .item{padding:12px 8px}
+.tag{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;background:#c9a15a1f;color:var(--accent);font-size:12px}
+#loginScreen{background:radial-gradient(900px 500px at 50% 0,#c9a15a14,transparent),var(--bg)}
+.loginBox{padding:32px;text-align:center}
+.loginBox form{text-align:left}
+.loginBox .logo{width:46px;height:46px;font-size:20px;margin-bottom:14px}
+ 
+@media(max-width:800px){
+  #adminPanel{display:block}
+  aside{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;padding:8px;border-right:0;border-bottom:1px solid var(--line);z-index:5}
+  .brand{display:none}
+  aside{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible}
+  aside button{flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;font-size:11px}
+  aside button.active{box-shadow:inset 0 -3px 0 var(--accent)}
+  aside .bottom{grid-column:1/-1;flex-direction:row;justify-content:flex-end;margin:0;border-top:1px solid var(--line);padding-top:4px}
+  aside .bottom button{flex-direction:row;font-size:12px}
+  #today{display:none}
+  main{padding:16px}
+  .two,.stats,.fields{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
-
 <body>
-
+ 
 <div id="loginScreen">
-<div class="loginBox">
-<h2>🔐 NameCraft Admin</h2>
-<p class="muted">Sign in with your authorized admin account.</p>
-
-<form id="loginForm">
-<label for="email">Email</label>
-<input id="email" type="email" autocomplete="username" required>
-
-<label for="password">Password</label>
-<input id="password" type="password" autocomplete="current-password" required>
-
-<button id="loginButton" type="submit">Login</button>
-</form>
-
-<p id="loginMessage" role="status"></p>
+  <div class="card loginBox">
+    <span class="logo">N</span>
+    <h1>NameCraft Admin</h1>
+    <p class="muted">Sign in with your authorized admin account.</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit">Log in</button>
+    </form>
+    <p id="loginMessage" class="muted" role="status"></p>
+  </div>
 </div>
+ 
+<div id="adminPanel" hidden>
+  <aside>
+    <div class="brand"><b class="logo">N</b> NameCraft</div>
+    <button type="button" data-view="overview" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</button>
+    <button type="button" data-view="names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Names</button>
+    <button type="button" data-view="categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Categories</button>
+    <button type="button" data-view="content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Content</button>
+    <button type="button" data-view="appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"/></svg>Appearance</button>
+    <div class="bottom">
+      <button type="button" id="openWebsiteButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Open website</button>
+      <button type="button" id="logoutButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Log out</button>
+    </div>
+  </aside>
+ 
+  <main>
+    <div class="topbar">
+      <p><span id="connectionStatus" class="status" role="status">Checking connection…</span></p>
+      <div class="actions">
+        <span id="today" class="muted" style="align-self:center"></span>
+        <button type="button" id="quickAddButton">+ Add name</button>
+      </div>
+    </div>
+ 
+    <section id="view-overview">
+      <h1>Overview</h1>
+      <div class="stats">
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><div><span class="muted">Names</span><strong id="nameCount">—</strong></div></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><span class="muted">Categories</span><strong id="categoryCount">—</strong></div></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span><div><span class="muted">Visits</span><strong id="visitCount">—</strong></div></div>
+      </div>
+      <div class="two">
+        <div class="card"><h2>Names by category</h2><p class="muted">Based on the latest 1,000 names.</p><div id="categoryChart"></div></div>
+        <div class="card"><h2>Recently added</h2><div id="recentList"></div></div>
+      </div>
+    </section>
+ 
+    <section id="view-names" hidden>
+      <h1>Names</h1>
+      <div class="two">
+        <div class="card">
+          <h2 id="nameFormTitle">Add stylish name</h2>
+          <form id="nameForm">
+            <input id="editId" type="hidden">
+            <label for="nameInput">Name / original text</label>
+            <input id="nameInput" maxlength="200" required>
+            <label for="styleInput">Stylish version</label>
+            <textarea id="styleInput" maxlength="2000" required></textarea>
+            <label for="nameCategory">Category</label>
+            <select id="nameCategory" required></select>
+            <div class="actions">
+              <button id="saveNameButton" type="submit">Add name</button>
+              <button id="cancelEditButton" class="secondary" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>All names</h2>
+          <input id="nameSearch" type="search" placeholder="Search names or styles" aria-label="Search names">
+          <div id="nameList">Loading names…</div>
+          <div class="actions">
+            <button id="moreNamesButton" type="button" class="secondary" hidden>Show more</button>
+            <button id="reloadNamesButton" type="button" class="secondary">Refresh</button>
+          </div>
+          <p class="muted">Search covers the latest 1,000 records.</p>
+        </div>
+      </div>
+    </section>
+ 
+    <section id="view-categories" hidden>
+      <h1>Categories</h1>
+      <div class="card">
+        <form id="categoryForm">
+          <label for="categoryInput">New category name (English letters or numbers)</label>
+          <input id="categoryInput" maxlength="60" placeholder="Example: Anime" required>
+          <button type="submit">Add category</button>
+        </form>
+      </div>
+      <div class="card"><div id="categoryList">Loading categories…</div></div>
+    </section>
+ 
+    <section id="view-content" hidden>
+      <h1>Website content</h1>
+      <div class="card">
+        <form id="contentForm">
+          <label for="siteTitle">Website title</label>
+          <input id="siteTitle" maxlength="160" required>
+          <label for="mainHeading">Main heading</label>
+          <input id="mainHeading" maxlength="200" required>
+          <label for="subtitle">Subtitle</label>
+          <input id="subtitle" maxlength="300" required>
+          <label for="siteDescription">Description</label>
+          <textarea id="siteDescription" maxlength="1000" required></textarea>
+          <button type="submit" id="saveContentButton">Save content</button>
+        </form>
+        <p id="contentStatus" class="muted" role="status"></p>
+      </div>
+    </section>
+ 
+    <section id="view-appearance" hidden>
+      <h1>Appearance</h1>
+      <div class="two">
+        <div class="card">
+          <h2>Theme</h2>
+          <label for="themePreset">Preset</label>
+          <select id="themePreset">
+            <option value="graphite">Graphite / Gold</option>
+            <option value="purple">Purple / Cyan</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+          </select>
+          <div class="fields">
+            <label>Primary<input id="primaryColor" type="color" value="#8b75ff"></label>
+            <label>Secondary<input id="secondaryColor" type="color" value="#00eaff"></label>
+            <label>Background<input id="backgroundColor" type="color" value="#080b22"></label>
+            <label>Text<input id="textColor" type="color" value="#f8f7ff"></label>
+            <label>Name card<input id="cardColor" type="color" value="#11142a"></label>
+          </div>
+          <label for="defaultMode">Default mode</label>
+          <select id="defaultMode"><option value="dark">Dark</option><option value="light">Light</option></select>
+          <label for="buttonRadius">Button corner radius (px)</label>
+          <input id="buttonRadius" type="number" min="0" max="40" value="12">
+          <label for="cardRadius">Card corner radius (px)</label>
+          <input id="cardRadius" type="number" min="0" max="40" value="17">
+          <button id="saveThemeButton" type="button">Save theme</button>
+          <p id="themeStatus" class="muted" role="status"></p>
+        </div>
+ 
+        <div class="card">
+          <h2>Background</h2>
+          <div id="colorLivePreview"><div><h3>NameCraft</h3><p>Live background preview</p></div></div>
+          <p></p>
+          <label for="backgroundType">Background type</label>
+          <select id="backgroundType">
+            <option value="solid">Solid color</option>
+            <option value="gradient">Gradient</option>
+            <option value="animated-rgb">Animated RGB</option>
+            <option value="image">Image</option>
+          </select>
+ 
+          <h3>RGB</h3>
+          <label for="rgbColor">Color</label>
+          <input type="color" id="rgbColor" value="#080b22">
+          <div class="fields">
+            <label>Red<input type="number" id="redValue" min="0" max="255" value="8"></label>
+            <label>Green<input type="number" id="greenValue" min="0" max="255" value="11"></label>
+            <label>Blue<input type="number" id="blueValue" min="0" max="255" value="34"></label>
+          </div>
+          <p id="rgbOutput" class="muted"></p>
+ 
+          <h3>HSL</h3>
+          <label for="hueValue">Hue</label><input type="range" id="hueValue" min="0" max="360" value="234">
+          <label for="saturationValue">Saturation</label><input type="range" id="saturationValue" min="0" max="100" value="62">
+          <label for="lightnessValue">Lightness</label><input type="range" id="lightnessValue" min="0" max="100" value="8">
+          <p id="hslOutput" class="muted"></p>
+          <p><button id="applyHslButton" type="button" class="secondary">Apply HSL color</button></p>
+ 
+          <h3>Gradient</h3>
+          <div class="fields">
+            <label>Color 1<input type="color" id="gradientColor1" value="#8b75ff"></label>
+            <label>Color 2<input type="color" id="gradientColor2" value="#00eaff"></label>
+            <label>Color 3<input type="color" id="gradientColor3" value="#080b22"></label>
+          </div>
+          <label for="gradientAngle">Angle</label><input type="range" id="gradientAngle" min="0" max="360" value="135">
+          <p id="gradientOutput" class="muted"></p>
+          <p><button id="applyGradientButton" type="button" class="secondary">Use gradient</button></p>
+ 
+          <h3>Animation</h3>
+          <label for="rgbAnimation">RGB animation</label>
+          <select id="rgbAnimation"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+          <label for="animationSpeed">Speed in seconds (lower is faster)</label>
+          <input type="number" id="animationSpeed" min="2" max="60" value="10">
+ 
+          <h3>Image</h3>
+          <label for="backgroundImageUrl">Image URL</label>
+          <input type="url" id="backgroundImageUrl" placeholder="https://example.com/background.jpg">
+          <label for="imageOverlay">Dark overlay</label><input type="range" id="imageOverlay" min="0" max="100" value="35">
+ 
+          <div class="actions">
+            <button id="saveAdvancedColorButton" type="button">Save background</button>
+            <button id="resetAdvancedColorButton" type="button" class="secondary">Reset defaults</button>
+          </div>
+          <p id="advancedColorStatus" class="muted" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
-
-<header>
-<h1>⚙️ NameCraft CMS</h1>
-<p>Manage names, categories and website content</p>
-</header>
-
-<main class="container" id="adminPanel" hidden>
-
-<div class="row">
-<p class="muted">Authorized administrator dashboard</p>
-<button id="logoutButton" class="danger">Logout</button>
-</div>
-
-<section class="card">
-<h2>📊 Dashboard</h2>
-
-<div class="grid">
-<div class="stat">
-<strong id="nameCount">—</strong>Names
-</div>
-
-<div class="stat">
-<strong id="categoryCount">—</strong>Categories
-</div>
-
-<div class="stat">
-<strong id="visitCount">—</strong>Visits
-</div>
-</div>
-
-<p id="connectionStatus" class="muted">Checking connection…</p>
-</section>
-
-<section class="card">
-<h2 id="nameFormTitle">➕ Add Stylish Name</h2>
-
-<form id="nameForm">
-<input id="editId" type="hidden">
-
-<label for="nameInput">Name / Original text</label>
-<input id="nameInput" maxlength="200" placeholder="Enter name" required>
-
-<label for="styleInput">Stylish version</label>
-<textarea id="styleInput" maxlength="2000" placeholder="Enter stylish version" required></textarea>
-
-<label for="nameCategory">Category</label>
-<select id="nameCategory" required></select>
-
-<button id="saveNameButton" type="submit">Add Name</button>
-<button id="cancelEditButton" class="secondary" type="button" hidden>Cancel edit</button>
-</form>
-
-<div id="message" role="status"></div>
-</section>
-
-<section class="card">
-<h2>📋 Names Manager</h2>
-
-<input id="nameSearch" type="search" placeholder="Search names or styles">
-<div id="nameList">Loading names…</div>
-
-<button id="reloadNamesButton" class="secondary">Refresh names</button>
-<p class="muted">The manager loads the latest 1,000 records.</p>
-</section>
-
-<section class="card">
-<h2>🏷️ Category Manager</h2>
-
-<form id="categoryForm">
-<label for="categoryInput">New category name</label>
-<input id="categoryInput" maxlength="60" placeholder="Example: Anime" required>
-<button type="submit">Add Category</button>
-</form>
-
-<div id="categoryList">Loading categories…</div>
-</section>
-
-<section class="card">
-<h2>🌐 Website Content Manager</h2>
-<p class="muted">Saves settings in the site_settings table. The public website must read these settings to show changes.</p>
-
-<form id="contentForm">
-<label for="siteTitle">Website title</label>
-<input id="siteTitle" maxlength="160" required>
-
-<label for="mainHeading">Main heading</label>
-<input id="mainHeading" maxlength="200" required>
-
-<label for="subtitle">Subtitle</label>
-<input id="subtitle" maxlength="300" required>
-
-<label for="siteDescription">Description</label>
-<textarea id="siteDescription" maxlength="1000" required></textarea>
-
-<button type="submit">Save Website Content</button>
-</form>
-
-<p id="contentStatus" class="muted" role="status"></p>
-</section>
-
-<section class="card">
-<h2>🎨 Website Theme Customizer</h2>
-
-<label for="themePreset">Theme Preset</label>
-<select id="themePreset">
-<option value="purple">Purple / Cyan</option>
-<option value="blue">Blue</option>
-<option value="green">Green</option>
-</select>
-
-<label for="primaryColor">Primary Color</label>
-<input id="primaryColor" type="color" value="#8b75ff">
-
-<label for="secondaryColor">Secondary Color</label>
-<input id="secondaryColor" type="color" value="#00eaff">
-
-<label for="backgroundColor">Background Color</label>
-<input id="backgroundColor" type="color" value="#080b22">
-
-<label for="textColor">Text Color</label>
-<input id="textColor" type="color" value="#f8f7ff">
-
-<label for="cardColor">Name Card Color</label>
-<input id="cardColor" type="color" value="#11142a">
-
-<label for="defaultMode">Default Mode</label>
-<select id="defaultMode">
-<option value="dark">Dark</option>
-<option value="light">Light</option>
-</select>
-
-<label for="heroHeading">Main Heading</label>
-<input id="heroHeading" maxlength="200" value="Create Your Perfect Name">
-
-<label for="heroSubtitle">Subtitle</label>
-<input id="heroSubtitle" maxlength="300" value="Create your perfect stylish name.">
-
-<label for="buttonRadius">Button Corner Radius (px)</label>
-<input id="buttonRadius" type="number" min="0" max="40" value="12">
-
-<label for="cardRadius">Card Corner Radius (px)</label>
-<input id="cardRadius" type="number" min="0" max="40" value="17">
-
-<button id="saveThemeButton" type="button">💾 Save Theme Settings</button>
-<p id="themeStatus" class="muted" role="status"></p>
-</section>
-
-<section class="card">
-<h2>🚀 Website</h2>
-<button id="openWebsiteButton">Open NameCraft</button>
-</section>
-
-<section class="card" id="advancedColorCustomizer">
-<h2>🌈 Advanced RGB + HSL Customizer</h2>
-<p class="muted">Website background, RGB animation, gradients aur colors customize karein.</p>
-
-<label for="backgroundType">Background Type</label>
-<select id="backgroundType">
-<option value="solid">Solid Color</option>
-<option value="gradient">Gradient</option>
-<option value="animated-rgb">Animated RGB</option>
-<option value="image">Background Image</option>
-</select>
-
-<div class="item">
-<h3>🎨 RGB Color</h3>
-
-<label for="rgbColor">Select RGB Color</label>
-<input type="color" id="rgbColor" value="#080b22">
-
-<div class="grid">
-<div>
-<label for="redValue">Red (0–255)</label>
-<input type="number" id="redValue" min="0" max="255" value="8">
-</div>
-
-<div>
-<label for="greenValue">Green (0–255)</label>
-<input type="number" id="greenValue" min="0" max="255" value="11">
-</div>
-
-<div>
-<label for="blueValue">Blue (0–255)</label>
-<input type="number" id="blueValue" min="0" max="255" value="34">
-</div>
-</div>
-
-<p id="rgbOutput" class="muted">rgb(8, 11, 34)</p>
-</div>
-
-<div class="item">
-<h3>🎨 HSL Color</h3>
-
-<label for="hueValue">Hue (0–360°)</label>
-<input type="range" id="hueValue" min="0" max="360" value="245">
-
-<label for="saturationValue">Saturation (0–100%)</label>
-<input type="range" id="saturationValue" min="0" max="100" value="62">
-
-<label for="lightnessValue">Lightness (0–100%)</label>
-<input type="range" id="lightnessValue" min="0" max="100" value="12">
-
-<p id="hslOutput" class="muted">hsl(245, 62%, 12%)</p>
-<button id="applyHslButton" type="button">Apply HSL Color</button>
-</div>
-
-<div class="item">
-<h3>🌅 Gradient Maker</h3>
-
-<label for="gradientColor1">Gradient Color 1</label>
-<input type="color" id="gradientColor1" value="#8b75ff">
-
-<label for="gradientColor2">Gradient Color 2</label>
-<input type="color" id="gradientColor2" value="#00eaff">
-
-<label for="gradientColor3">Gradient Color 3</label>
-<input type="color" id="gradientColor3" value="#080b22">
-
-<label for="gradientAngle">Gradient Angle</label>
-<input type="range" id="gradientAngle" min="0" max="360" value="135">
-
-<p id="gradientOutput" class="muted">Linear gradient preview</p>
-<button id="applyGradientButton" type="button">Apply Gradient</button>
-</div>
-
-<div class="item">
-<h3>⚡ Animated RGB Settings</h3>
-
-<label for="rgbAnimation">RGB Animation</label>
-<select id="rgbAnimation">
-<option value="true">Enable</option>
-<option value="false">Disable</option>
-</select>
-
-<label for="animationSpeed">Animation Speed (seconds)</label>
-<input type="number" id="animationSpeed" min="2" max="60" value="10">
-
-<p class="muted">Lower value = faster animation. Higher value = slower animation.</p>
-</div>
-
-<div class="item">
-<h3>🖼️ Background Image</h3>
-
-<label for="backgroundImageUrl">Image URL</label>
-<input type="url" id="backgroundImageUrl" placeholder="https://example.com/background.jpg">
-
-<label for="imageOverlay">Dark Overlay (0–100%)</label>
-<input type="range" id="imageOverlay" min="0" max="100" value="35">
-</div>
-
-<div class="item">
-<h3>👁️ Live Preview</h3>
-
-<div id="colorLivePreview" style="min-height:150px;border-radius:12px;border:1px solid #526080;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:white;background:#080b22">
-<div>
-<h3>NameCraft</h3>
-<p>Live Background Preview</p>
-</div>
-</div>
-</div>
-
-<button id="saveAdvancedColorButton" type="button">💾 Save RGB / HSL Settings</button>
-<button id="resetAdvancedColorButton" type="button" class="secondary">Reset Defaults</button>
-<p id="advancedColorStatus" class="muted" role="status"></p>
-</section>
-
-</main>
+ 
+<div id="message" role="status" hidden></div>
+ 
 <script>
 "use strict";
-
+ 
 const SUPABASE_URL="https://ujpzkpeslemcuizylymi.supabase.co";
 const SUPABASE_KEY="sb_publishable_oT5xR6-pXK9vM9jlxvhydA_CgZs1qAB";
+const WEBSITE_URL="https://monusingh07.github.io/";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 const $=id=>document.getElementById(id);
-
-let categories=[],allNames=[];
-
-function showMessage(text){
-  $("message").style.display="block";
-  $("message").textContent=text;
+const PAGE=50;
+ 
+let categories=[],allNames=[],shown=PAGE,messageTimer;
+ 
+function showMessage(text,isError=false){
+  const m=$("message");
+  m.textContent=text;
+  m.className=isError?"error":"";
+  m.hidden=false;
+  clearTimeout(messageTimer);
+  messageTimer=setTimeout(()=>m.hidden=true,isError?8000:3500);
 }
-
-function loginMessage(text){
-  $("loginMessage").textContent=text;
-}
-
-function slugify(text){
-  return text.toLowerCase().trim()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g,"")
-    .replace(/[^a-z0-9]+/g,"-")
-    .replace(/^-+|-+$/g,"")
-    .slice(0,55);
-}
-
+const loginMessage=text=>{$("loginMessage").textContent=text};
+ 
 function addText(parent,tag,text,className=""){
   const el=document.createElement(tag);
   el.textContent=text??"";
@@ -376,966 +337,518 @@ function addText(parent,tag,text,className=""){
   parent.appendChild(el);
   return el;
 }
-
-/* ADMIN AUTH */
-
-async function checkAdmin(){
-  const {data:sessionData,error:sessionError}=await db.auth.getSession();
-
-  if(sessionError||!sessionData.session)return false;
-
+ 
+function makeButton(text,className,onClick){
+  const b=document.createElement("button");
+  b.type="button";
+  b.textContent=text;
+  b.className=className;
+  b.addEventListener("click",onClick);
+  return b;
+}
+ 
+/* RLS can block a write without returning an error, so check that a row changed */
+function mustChange({data,error}){
+  if(error)throw error;
+  if(!data||!data.length)throw new Error("Nothing changed. Check your database permissions (RLS).");
+  return data;
+}
+ 
+/* Runs a button action once, and reports any failure */
+async function busy(button,action){
+  button.disabled=true;
+  try{await action()}
+  catch(e){console.error(e);showMessage(e.message||"Something went wrong.",true)}
+  finally{button.disabled=false}
+}
+ 
+/* NAVIGATION */
+function showView(view){
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="view-"+view);
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+ 
+$("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+$("quickAddButton").addEventListener("click",()=>{showView("names");resetNameForm();$("nameInput").focus()});
+ 
+/* AUTH */
+function showLogin(text){
+  $("adminPanel").hidden=true;
+  $("loginScreen").style.display="flex";
+  if(text!==undefined)loginMessage(text);
+}
+ 
+async function enterPanel(){
   const {data,error}=await db.rpc("is_cms_admin");
-
   if(error){
     console.error(error);
-    loginMessage("Admin verification failed. Check SQL setup and permissions.");
+    showLogin("Admin verification failed: "+error.message);
     return false;
   }
-
-  return data===true;
-}
-
-async function enterPanel(){
-  const allowed=await checkAdmin();
-
-  if(!allowed){
+  if(data!==true){
     await db.auth.signOut();
-    $("adminPanel").hidden=true;
-    $("loginScreen").style.display="flex";
-    loginMessage("This account is not authorized as a NameCraft CMS admin.");
+    showLogin("This account is not authorized as a NameCraft admin.");
     return false;
   }
-
   $("loginScreen").style.display="none";
   $("adminPanel").hidden=false;
-  $("connectionStatus").textContent="Admin verified. Loading database…";
-
+  loginMessage("");
   await loadAll();
   return true;
 }
-
+ 
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
-
   $("loginButton").disabled=true;
   loginMessage("Signing in…");
-
   try{
-    const {error}=await db.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
-    });
-
-    if(error){
-      loginMessage("Login failed: "+error.message);
-      return;
-    }
-
+    const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if(error){loginMessage("Login failed: "+error.message);return}
     if(await enterPanel())$("password").value="";
   }catch(err){
-    loginMessage("Login failed. Check your connection.");
     console.error(err);
+    loginMessage("Login failed. Check your connection.");
   }finally{
     $("loginButton").disabled=false;
   }
 });
-
+ 
 $("logoutButton").addEventListener("click",async()=>{
   const {error}=await db.auth.signOut();
-
-  if(error){
-    showMessage("Logout failed: "+error.message);
-    return;
-  }
-
-  $("adminPanel").hidden=true;
-  $("loginScreen").style.display="flex";
+  if(error){showMessage("Logout failed: "+error.message,true);return}
   $("password").value="";
-  loginMessage("Logged out.");
+  resetNameForm();
+  showView("overview");
+  showLogin("Logged out.");
 });
-
+ 
 async function loadAll(){
-  $("connectionStatus").textContent="Loading CMS data…";
-
-  const results=await Promise.allSettled([
-    loadCategories(),
-    loadNames(),
-    loadVisits(),
-    loadContent(),
-    loadTheme(),
-    loadAdvancedColors()
-  ]);
-
-  $("connectionStatus").textContent=
-    results.some(r=>r.status==="rejected")
-    ?"Connected, but some data failed to load. Check error messages."
-    :"Connected. Admin permission verified.";
+  $("connectionStatus").textContent="Loading data…";
+  /* categories first, because the names list shows category names */
+  const first=await Promise.allSettled([loadCategories()]);
+  const rest=await Promise.allSettled([loadNames(),loadVisits(),loadContent(),loadTheme(),loadAdvancedColors()]);
+  const failed=[...first,...rest].some(r=>r.status==="rejected");
+  $("connectionStatus").textContent=failed?"Some data failed to load. Reload the page to try again.":"Connected";
+  $("connectionStatus").className="status "+(failed?"bad":"ok");
 }
-
+ 
 /* CATEGORIES */
-
+function slugify(text){
+  return text.toLowerCase().trim().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g,"-")
+    .slice(0,55)
+    .replace(/^-+|-+$/g,"");
+}
+ 
 async function loadCategories(){
-  const {data,error}=await db
-    .from("categories")
-    .select("slug,name")
-    .order("name");
-
-  if(error){
-    $("categoryList").textContent="Category error: "+error.message;
-    throw error;
-  }
-
+  const {data,error}=await db.from("categories").select("slug,name").order("name");
+  if(error){$("categoryList").textContent="Category error: "+error.message;throw error}
   categories=data||[];
   $("categoryCount").textContent=categories.length;
-
-  const select=$("nameCategory");
-  const previous=select.value;
-  select.replaceChildren();
-
-  categories.forEach(c=>{
-    const o=document.createElement("option");
-    o.value=c.slug;
-    o.textContent=c.name;
-    select.appendChild(o);
-  });
-
-  if(categories.some(c=>c.slug===previous)){
-    select.value=previous;
-  }
-
+ 
+  const select=$("nameCategory"),previous=select.value;
+  select.replaceChildren(...categories.map(c=>new Option(c.name,c.slug)));
+  if(categories.some(c=>c.slug===previous))select.value=previous;
+ 
   const list=$("categoryList");
   list.replaceChildren();
-
-  if(!categories.length){
-    addText(list,"p","No categories found.");
-  }
-
+  if(!categories.length)addText(list,"p","No categories yet. Add your first one above.","muted");
   categories.forEach(c=>{
-    const item=document.createElement("div");
-    item.className="item";
-
-    const row=document.createElement("div");
-    row.className="row";
-
-    addText(row,"strong",c.name);
-
-    const del=document.createElement("button");
-    del.className="danger";
-    del.textContent="Delete";
-    del.addEventListener("click",()=>deleteCategory(c));
-
-    row.appendChild(del);
-    item.appendChild(row);
-
-    addText(item,"small","Slug: "+c.slug);
-    list.appendChild(item);
+    const item=addText(list,"div","","item");
+    const info=addText(item,"div","");
+    addText(info,"strong",c.name);
+    addText(info,"small","Slug: "+c.slug);
+    const del=makeButton("Delete","danger",()=>busy(del,()=>deleteCategory(c)));
+    item.appendChild(del);
   });
+  renderOverview();
 }
-
-$("categoryForm").addEventListener("submit",async e=>{
+ 
+$("categoryForm").addEventListener("submit",e=>{
   e.preventDefault();
-
-  const name=$("categoryInput").value.trim();
-  const slug=slugify(name);
-
-  if(!name||!slug){
-    showMessage("Enter a valid category name.");
-    return;
-  }
-
-  const {error}=await db.from("categories").insert({name,slug});
-
-  if(error){
-    showMessage("Could not add category: "+error.message);
-    return;
-  }
-
-  $("categoryInput").value="";
-  showMessage("Category added.");
-  await loadCategories();
+  busy(e.submitter||$("categoryForm").querySelector("button"),async()=>{
+    const name=$("categoryInput").value.trim(),slug=slugify(name);
+    if(!slug)throw new Error("Use English letters or numbers in the category name.");
+    const {error}=await db.from("categories").insert({name,slug});
+    if(error)throw new Error(error.code==="23505"?"This category already exists.":error.message);
+    $("categoryInput").value="";
+    showMessage("Category added.");
+    await loadCategories();
+  });
 });
-
+ 
 async function deleteCategory(c){
+  const {count,error}=await db.from("names").select("id",{count:"exact",head:true}).eq("category",c.slug);
+  if(error)throw error;
+  if(count)throw new Error(`"${c.name}" still has ${count} name(s). Move or delete them first.`);
   if(!confirm('Delete category "'+c.name+'"?'))return;
-
-  const {error}=await db.from("categories").delete().eq("slug",c.slug);
-
-  if(error){
-    showMessage("Could not delete category: "+error.message);
-    return;
-  }
-
+  mustChange(await db.from("categories").delete().eq("slug",c.slug).select());
   showMessage("Category deleted.");
   await loadCategories();
-  await loadNames();
 }
-
+ 
 /* NAMES */
-
 async function loadNames(){
-  const countResult=await db
-    .from("names")
-    .select("id",{count:"exact",head:true});
-
-  if(countResult.error){
-    $("nameList").textContent="Count error: "+countResult.error.message;
-    throw countResult.error;
+  const counted=await db.from("names").select("id",{count:"exact",head:true});
+  const {data,error}=await db.from("names").select("id,name,style,category").order("id",{ascending:false}).limit(1000);
+  if(counted.error||error){
+    const e=counted.error||error;
+    $("nameList").textContent="Names error: "+e.message;
+    throw e;
   }
-
-  $("nameCount").textContent=countResult.count??0;
-
-  const {data,error}=await db
-    .from("names")
-    .select("id,name,style,category")
-    .order("id",{ascending:false})
-    .limit(1000);
-
-  if(error){
-    $("nameList").textContent="Names error: "+error.message;
-    throw error;
-  }
-
+  $("nameCount").textContent=counted.count??0;
   allNames=data||[];
   renderNames();
+  renderOverview();
 }
-
+ 
+const categoryName=slug=>categories.find(c=>c.slug===slug)?.name||"Uncategorized";
+ 
 function renderNames(){
   const list=$("nameList");
   list.replaceChildren();
-
   const q=$("nameSearch").value.trim().toLowerCase();
-
-  const filtered=allNames.filter(x=>
-    String(x.name||"").toLowerCase().includes(q)||
-    String(x.style||"").toLowerCase().includes(q)
-  );
-
-  if(!filtered.length){
-    addText(list,"p","No matching names found.");
-    return;
-  }
-
-  filtered.forEach(x=>{
-    const card=document.createElement("div");
-    card.className="item";
-
-    addText(card,"strong",x.name||"(Unnamed)");
-    addText(card,"div",x.style||"");
-
-    addText(
-      card,
-      "small",
-      "Category: "+(categories.find(c=>c.slug===x.category)?.name||"Uncategorized")
-    );
-
-    const row=document.createElement("div");
-    row.className="row";
-
-    const edit=document.createElement("button");
-    edit.textContent="Edit";
-    edit.addEventListener("click",()=>editName(x));
-
-    const del=document.createElement("button");
-    del.textContent="Delete";
-    del.className="danger";
-    del.addEventListener("click",()=>deleteName(x));
-
-    row.append(edit,del);
-    card.appendChild(row);
-    list.appendChild(card);
+  const found=allNames.filter(x=>`${x.name||""}\n${x.style||""}`.toLowerCase().includes(q));
+  $("moreNamesButton").hidden=found.length<=shown;
+  if(!found.length){addText(list,"p","No matching names found.","muted");return}
+ 
+  found.slice(0,shown).forEach(x=>{
+    const item=addText(list,"div","","item");
+    const info=addText(item,"div","");
+    addText(info,"strong",x.name||"(Unnamed)");
+    addText(info,"div",x.style||"");
+    addText(info,"span",categoryName(x.category),"tag");
+    const actions=addText(item,"div","","actions");
+    const del=makeButton("Delete","danger",()=>busy(del,()=>deleteName(x)));
+    actions.append(makeButton("Edit","secondary",()=>editName(x)),del);
   });
 }
-
-$("nameSearch").addEventListener("input",renderNames);
-
-$("reloadNamesButton").addEventListener("click",async()=>{
-  try{
-    await loadNames();
-    showMessage("Names refreshed.");
-  }catch(e){
-    showMessage("Refresh failed: "+e.message);
-  }
-});
-
-$("nameForm").addEventListener("submit",async e=>{
+ 
+function renderOverview(){
+  const chart=$("categoryChart"),recent=$("recentList");
+  chart.replaceChildren();
+  recent.replaceChildren();
+ 
+  const counts=categories.map(c=>[c.name,allNames.filter(n=>n.category===c.slug).length]).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...counts.map(c=>c[1]));
+  if(!counts.length)addText(chart,"p","No categories yet.","muted");
+  counts.forEach(([name,n])=>{
+    addText(chart,"div",`${name} · ${n}`);
+    const fill=document.createElement("i");
+    fill.style.width=(n/max*100)+"%";
+    addText(chart,"div","","bar").appendChild(fill);
+  });
+ 
+  if(!allNames.length)addText(recent,"p","No names yet.","muted");
+  allNames.slice(0,6).forEach(x=>{
+    const info=addText(addText(recent,"div","","item"),"div","");
+    addText(info,"strong",x.style||x.name);
+    addText(info,"small",`${x.name} · ${categoryName(x.category)}`);
+  });
+}
+ 
+$("nameSearch").addEventListener("input",()=>{shown=PAGE;renderNames()});
+$("moreNamesButton").addEventListener("click",()=>{shown+=PAGE;renderNames()});
+$("reloadNamesButton").addEventListener("click",()=>busy($("reloadNamesButton"),async()=>{
+  await loadNames();
+  showMessage("Names refreshed.");
+}));
+ 
+$("nameForm").addEventListener("submit",e=>{
   e.preventDefault();
-
-  const id=$("editId").value;
-  const name=$("nameInput").value.trim();
-  const style=$("styleInput").value.trim();
-  const category=$("nameCategory").value;
-
-  if(!name||!style||!category){
-    showMessage("Fill in the name, style and category.");
-    return;
-  }
-
-  $("saveNameButton").disabled=true;
-
-  try{
-    let result=id
-      ?await db.from("names").update({name,style,category}).eq("id",id)
-      :await db.from("names").insert({name,style,category});
-
-    if(result.error){
-      showMessage("Save failed: "+result.error.message);
-      return;
-    }
-
+  busy($("saveNameButton"),async()=>{
+    const id=$("editId").value;
+    const row={name:$("nameInput").value.trim(),style:$("styleInput").value.trim(),category:$("nameCategory").value};
+    if(!row.name||!row.style||!row.category)throw new Error("Fill in the name, style and category.");
+    mustChange(id
+      ?await db.from("names").update(row).eq("id",id).select()
+      :await db.from("names").insert(row).select());
     resetNameForm();
-    showMessage(id?"Name updated successfully.":"Name added successfully.");
+    showMessage(id?"Name updated.":"Name added.");
     await loadNames();
-
-  }catch(err){
-    showMessage("Save failed: "+err.message);
-  }finally{
-    $("saveNameButton").disabled=false;
-  }
+  });
 });
-
+ 
 function editName(x){
   $("editId").value=x.id;
   $("nameInput").value=x.name||"";
   $("styleInput").value=x.style||"";
   $("nameCategory").value=x.category||"";
-  $("nameFormTitle").textContent="✏️ Edit Stylish Name";
-  $("saveNameButton").textContent="Save Changes";
+  $("nameFormTitle").textContent="Edit stylish name";
+  $("saveNameButton").textContent="Save changes";
   $("cancelEditButton").hidden=false;
-
-  $("nameFormTitle").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
+  $("nameFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
 }
-
+ 
 function resetNameForm(){
   $("nameForm").reset();
   $("editId").value="";
-  $("nameFormTitle").textContent="➕ Add Stylish Name";
-  $("saveNameButton").textContent="Add Name";
+  $("nameFormTitle").textContent="Add stylish name";
+  $("saveNameButton").textContent="Add name";
   $("cancelEditButton").hidden=true;
 }
-
 $("cancelEditButton").addEventListener("click",resetNameForm);
-
+ 
 async function deleteName(x){
   if(!confirm('Delete "'+x.name+'" permanently?'))return;
-
-  const {error}=await db.from("names").delete().eq("id",x.id);
-
-  if(error){
-    showMessage("Delete failed: "+error.message);
-    return;
-  }
-
+  mustChange(await db.from("names").delete().eq("id",x.id).select());
+  if($("editId").value===String(x.id))resetNameForm();
   showMessage("Name deleted.");
   await loadNames();
 }
-
-/* VISITS + SETTINGS */
-
+ 
+/* VISITS AND SETTINGS */
 async function loadVisits(){
-  const {count,error}=await db
-    .from("visits")
-    .select("*",{count:"exact",head:true});
-
-  if(error){
-    $("visitCount").textContent="!";
-    console.error("Visits:",error.message);
-    throw error;
-  }
-
+  const {count,error}=await db.from("visits").select("*",{count:"exact",head:true});
+  if(error){$("visitCount").textContent="!";throw error}
   $("visitCount").textContent=count??0;
 }
-
+ 
 async function getSetting(key){
-  const {data,error}=await db
-    .from("site_settings")
-    .select("value")
-    .eq("key",key)
-    .maybeSingle();
-
+  const {data,error}=await db.from("site_settings").select("value").eq("key",key).maybeSingle();
   if(error)throw error;
   return data?data.value:null;
 }
-
+ 
 async function saveSetting(key,value){
-  const {data,error}=await db
-    .from("site_settings")
-    .upsert(
-      {key,value,updated_at:new Date().toISOString()},
-      {onConflict:"key"}
-    )
-    .select();
-
-  if(error){
-    console.error("Settings save error:",error);
-    throw error;
-  }
-
-  return data;
+  mustChange(await db.from("site_settings")
+    .upsert({key,value,updated_at:new Date().toISOString()},{onConflict:"key"})
+    .select());
 }
-
-/* WEBSITE CONTENT */
-
-async function loadContent(){
-  $("contentStatus").textContent="Loading website content...";
-
+ 
+/* If loading fails, the save button stays off so defaults cannot overwrite saved settings */
+async function loadSetting(buttonId,statusId,load){
+  $(buttonId).disabled=true;
+  $(statusId).textContent="Loading…";
   try{
-    const s=await getSetting("website_content")||{};
-
-    $("siteTitle").value=s.siteTitle||"NameCraft - Stylish Name Generator";
-    $("mainHeading").value=s.mainHeading||"Create Your Perfect Name";
-    $("subtitle").value=s.subtitle||"Create your perfect stylish name.";
-    $("siteDescription").value=s.siteDescription||
-      "Free stylish name generator with gaming, cool, royal, fire and danger names.";
-
-    $("contentStatus").textContent="✅ Website content loaded successfully.";
-
+    await load();
+    $(buttonId).disabled=false;
+    $(statusId).textContent="";
   }catch(e){
-    $("contentStatus").textContent="❌ Content load failed: "+e.message;
+    $(statusId).textContent="Load failed: "+e.message+". Saving is disabled until you reload.";
+    throw e;
   }
 }
-
-$("contentForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-
-  const value={
-    siteTitle:$("siteTitle").value.trim(),
-    mainHeading:$("mainHeading").value.trim(),
-    subtitle:$("subtitle").value.trim(),
-    siteDescription:$("siteDescription").value.trim()
-  };
-
-  if(Object.values(value).some(v=>!v)){
-    $("contentStatus").textContent="❌ Please fill in all fields.";
-    return;
-  }
-
-  const b=$("contentForm").querySelector('button[type="submit"]');
-  b.disabled=true;
-  $("contentStatus").textContent="Saving website content...";
-
+ 
+async function save(buttonId,statusId,action){
+  $(buttonId).disabled=true;
+  $(statusId).textContent="Saving…";
   try{
-    await saveSetting("website_content",value);
-
-    const saved=await getSetting("website_content");
-
-    if(!saved||saved.siteTitle!==value.siteTitle){
-      throw new Error("Saved content could not be verified.");
-    }
-
-    $("contentStatus").textContent="✅ Website content saved and verified in Supabase.";
-
+    $(statusId).textContent=await action();
   }catch(e){
-    $("contentStatus").textContent="❌ Save failed: "+e.message;
+    console.error(e);
+    $(statusId).textContent="Save failed: "+e.message;
   }finally{
-    b.disabled=false;
+    $(buttonId).disabled=false;
   }
+}
+ 
+/* CONTENT */
+const loadContent=()=>loadSetting("saveContentButton","contentStatus",async()=>{
+  const s=await getSetting("website_content")||{};
+  const t=await getSetting("website_theme")||{};
+  $("siteTitle").value=s.siteTitle||"NameCraft - Stylish Name Generator";
+  $("mainHeading").value=s.mainHeading||t.heroHeading||"Create Your Perfect Name";
+  $("subtitle").value=s.subtitle||t.heroSubtitle||"Create your perfect stylish name.";
+  $("siteDescription").value=s.siteDescription||"Free stylish name generator with gaming, cool, royal, fire and danger names.";
 });
-
-/* THEME SETTINGS */
-
+ 
+$("contentForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  save("saveContentButton","contentStatus",async()=>{
+    const value={};
+    ["siteTitle","mainHeading","subtitle","siteDescription"].forEach(id=>value[id]=$(id).value.trim());
+    if(Object.values(value).some(v=>!v))throw new Error("Please fill in all fields.");
+    await saveSetting("website_content",value);
+    /* keep the theme's copy of the heading the same */
+    const theme=await getSetting("website_theme")||readThemeForm();
+    await saveSetting("website_theme",{...theme,heroHeading:value.mainHeading,heroSubtitle:value.subtitle});
+    return "Content saved.";
+  });
+});
+ 
+/* THEME */
+const themeKeys=["primaryColor","secondaryColor","backgroundColor","textColor","cardColor","defaultMode","buttonRadius","cardRadius"];
+ 
 function readThemeForm(){
-  return{
-    preset:$("themePreset").value,
-    primaryColor:$("primaryColor").value,
-    secondaryColor:$("secondaryColor").value,
-    backgroundColor:$("backgroundColor").value,
-    textColor:$("textColor").value,
-    cardColor:$("cardColor").value,
-    defaultMode:$("defaultMode").value,
-    heroHeading:$("heroHeading").value.trim(),
-    heroSubtitle:$("heroSubtitle").value.trim(),
-    buttonRadius:Number($("buttonRadius").value),
-    cardRadius:Number($("cardRadius").value)
-  };
+  const t={preset:$("themePreset").value};
+  themeKeys.forEach(k=>t[k]=$(k).value);
+  t.buttonRadius=Number(t.buttonRadius);
+  t.cardRadius=Number(t.cardRadius);
+  return t;
 }
-
-async function loadTheme(){
-  $("themeStatus").textContent="Loading theme settings...";
-
-  try{
-    const v=await getSetting("website_theme");
-
-    if(!v){
-      $("themeStatus").textContent="No saved theme yet. Default settings are being used.";
-      return;
-    }
-
-    const map={
-      preset:"themePreset",
-      primaryColor:"primaryColor",
-      secondaryColor:"secondaryColor",
-      backgroundColor:"backgroundColor",
-      textColor:"textColor",
-      cardColor:"cardColor",
-      defaultMode:"defaultMode",
-      heroHeading:"heroHeading",
-      heroSubtitle:"heroSubtitle",
-      buttonRadius:"buttonRadius",
-      cardRadius:"cardRadius"
-    };
-
-    Object.entries(map).forEach(([k,id])=>{
-      if(v[k]!==undefined&&$(id)){
-        $(id).value=v[k];
-      }
-    });
-
-    $("themeStatus").textContent="✅ Saved theme settings loaded.";
-
-  }catch(e){
-    $("themeStatus").textContent="❌ Theme load failed: "+e.message;
-  }
-}
-
+ 
+const loadTheme=()=>loadSetting("saveThemeButton","themeStatus",async()=>{
+  const v=await getSetting("website_theme");
+  if(!v)return;
+  if(v.preset)$("themePreset").value=v.preset;
+  themeKeys.forEach(k=>{if(v[k]!==undefined)$(k).value=v[k]});
+});
+ 
 $("themePreset").addEventListener("change",()=>{
   const presets={
-    purple:["#8b75ff","#00eaff","#080b22"],
-    blue:["#3987ff","#00d9ff","#071426"],
-    green:["#26c281","#a4ff70","#071b17"]
+    graphite:["#c9a15a","#8f9db3","#15171c","#e4e5e9","#1d2027"],
+    purple:["#8b75ff","#00eaff","#080b22","#f8f7ff","#11142a"],
+    blue:["#3987ff","#00d9ff","#071426","#f8f7ff","#0f2138"],
+    green:["#26c281","#a4ff70","#071b17","#f8f7ff","#0f2a24"]
   };
-
-  const p=presets[$("themePreset").value];
-
-  $("primaryColor").value=p[0];
-  $("secondaryColor").value=p[1];
-  $("backgroundColor").value=p[2];
+  ["primaryColor","secondaryColor","backgroundColor","textColor","cardColor"]
+    .forEach((id,i)=>$(id).value=presets[$("themePreset").value][i]);
 });
-
-/* THEME SOLID BACKGROUND SYNC */
-
-$("saveThemeButton").addEventListener("click",async()=>{
+ 
+$("saveThemeButton").addEventListener("click",()=>save("saveThemeButton","themeStatus",async()=>{
   const theme=readThemeForm();
-
-  if(
-    !Number.isFinite(theme.buttonRadius)||
-    !Number.isFinite(theme.cardRadius)||
-    theme.buttonRadius<0||
-    theme.buttonRadius>40||
-    theme.cardRadius<0||
-    theme.cardRadius>40
-  ){
-    $("themeStatus").textContent="Radius must be between 0 and 40.";
-    return;
+  if([theme.buttonRadius,theme.cardRadius].some(n=>!Number.isFinite(n)||n<0||n>40))throw new Error("Radius must be between 0 and 40.");
+  const old=await getSetting("website_theme")||{};
+  await saveSetting("website_theme",{...old,...theme});
+ 
+  const colors=await getSetting("website_colors")||{};
+  if(colors.backgroundType&&colors.backgroundType!=="solid"){
+    return "Theme saved. The website background is still set to "+colors.backgroundType+".";
   }
-
-  $("saveThemeButton").disabled=true;
-  $("themeStatus").textContent="Saving theme...";
-
-  try{
-    await saveSetting("website_theme",theme);
-
-    const colors=await getSetting("website_colors")||{};
-
-    if(!colors.backgroundType||colors.backgroundType==="solid"){
-      const rgb=hexToRgb(theme.backgroundColor);
-
-      colors.backgroundType="solid";
-      colors.rgbColor=theme.backgroundColor;
-      colors.redValue=String(rgb.r);
-      colors.greenValue=String(rgb.g);
-      colors.blueValue=String(rgb.b);
-
-      await saveSetting("website_colors",colors);
-    }
-
-    $("themeStatus").textContent="✅ Theme saved. Solid background synchronized.";
-
-  }catch(e){
-    console.error(e);
-    $("themeStatus").textContent="❌ Theme save failed: "+e.message;
-  }finally{
-    $("saveThemeButton").disabled=false;
-  }
-});
-
-/* ADVANCED RGB + HSL */
-
+  const rgb=hexToRgb(theme.backgroundColor);
+  await saveSetting("website_colors",{...colors,backgroundType:"solid",rgbColor:theme.backgroundColor,
+    redValue:String(rgb.r),greenValue:String(rgb.g),blueValue:String(rgb.b)});
+  $("backgroundType").value="solid";
+  setRgb(rgb.r,rgb.g,rgb.b);
+  return "Theme and background saved.";
+}));
+ 
+/* BACKGROUND */
 const colorDefaults={
-  backgroundType:"solid",
-  rgbColor:"#080b22",
-  redValue:8,
-  greenValue:11,
-  blueValue:34,
-  hueValue:245,
-  saturationValue:62,
-  lightnessValue:12,
-  gradientColor1:"#8b75ff",
-  gradientColor2:"#00eaff",
-  gradientColor3:"#080b22",
-  gradientAngle:135,
-  rgbAnimation:"true",
-  animationSpeed:10,
-  backgroundImageUrl:"",
-  imageOverlay:35
+  backgroundType:"solid",rgbColor:"#080b22",redValue:8,greenValue:11,blueValue:34,
+  hueValue:234,saturationValue:62,lightnessValue:8,
+  gradientColor1:"#8b75ff",gradientColor2:"#00eaff",gradientColor3:"#080b22",gradientAngle:135,
+  rgbAnimation:"true",animationSpeed:10,backgroundImageUrl:"",imageOverlay:35
 };
-
-function getColorSettings(){
-  const s={};
-
-  Object.keys(colorDefaults).forEach(k=>{
-    s[k]=$(k).value;
-  });
-
-  return s;
-}
-
-function setColorSettings(s){
-  Object.keys(colorDefaults).forEach(k=>{
-    if(s[k]!==undefined&&$(k)){
-      $(k).value=s[k];
-    }
-  });
-
-  if(s.rgbColor){
-    const c=hexToRgb(s.rgbColor);
-    $("redValue").value=c.r;
-    $("greenValue").value=c.g;
-    $("blueValue").value=c.b;
-  }
-
-  updateColorPreview();
-}
-
+ 
 function hexToRgb(hex){
   const v=String(hex||"#000000").replace("#","");
-
-  return{
-    r:parseInt(v.substring(0,2),16)||0,
-    g:parseInt(v.substring(2,4),16)||0,
-    b:parseInt(v.substring(4,6),16)||0
-  };
+  return{r:parseInt(v.slice(0,2),16)||0,g:parseInt(v.slice(2,4),16)||0,b:parseInt(v.slice(4,6),16)||0};
 }
-
-function rgbToHex(r,g,b){
-  return "#"+[r,g,b]
-    .map(v=>Math.max(0,Math.min(255,Number(v)||0))
-    .toString(16).padStart(2,"0"))
-    .join("");
+ 
+const rgbToHex=(r,g,b)=>"#"+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,Number(v)||0))).toString(16).padStart(2,"0")).join("");
+ 
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+  let h=0;
+  if(d){
+    h=max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4;
+  }
+  return{h:Math.round(h*60),s:Math.round(d?d/(1-Math.abs(2*l-1))*100:0),l:Math.round(l*100)};
 }
-
-function getGradient(){
-  return `linear-gradient(
-    ${Number($("gradientAngle").value)}deg,
-    ${$("gradientColor1").value},
-    ${$("gradientColor2").value},
-    ${$("gradientColor3").value}
-  )`;
+ 
+function hslToRgb(h,s,l){
+  s/=100;l/=100;
+  const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
+  const f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1))));
+  return{r:f(0),g:f(8),b:f(4)};
 }
-
+ 
+/* Keeps the picker, RGB boxes and HSL sliders showing the same color */
+function setRgb(r,g,b){
+  $("redValue").value=r;$("greenValue").value=g;$("blueValue").value=b;
+  $("rgbColor").value=rgbToHex(r,g,b);
+  const c=rgbToHsl(r,g,b);
+  $("hueValue").value=c.h;$("saturationValue").value=c.s;$("lightnessValue").value=c.l;
+  updateColorPreview();
+}
+ 
+const getGradient=()=>`linear-gradient(${Number($("gradientAngle").value)}deg, ${$("gradientColor1").value}, ${$("gradientColor2").value}, ${$("gradientColor3").value})`;
+ 
 function updateColorPreview(){
-  const p=$("colorLivePreview");
-  const r=Number($("redValue").value)||0;
-  const g=Number($("greenValue").value)||0;
-  const b=Number($("blueValue").value)||0;
-  const h=Number($("hueValue").value);
-  const s=Number($("saturationValue").value);
-  const l=Number($("lightnessValue").value);
-
-  $("rgbOutput").textContent=`rgb(${r}, ${g}, ${b})`;
-  $("hslOutput").textContent=`hsl(${h}, ${s}%, ${l}%)`;
+  const p=$("colorLivePreview"),type=$("backgroundType").value,solid=$("rgbColor").value;
+  $("rgbOutput").textContent=`rgb(${$("redValue").value}, ${$("greenValue").value}, ${$("blueValue").value})`;
+  $("hslOutput").textContent=`hsl(${$("hueValue").value}, ${$("saturationValue").value}%, ${$("lightnessValue").value}%)`;
   $("gradientOutput").textContent=getGradient();
-
-  p.style.animation="none";
-  p.style.backgroundImage="none";
-  p.style.backgroundSize="cover";
-  p.style.backgroundPosition="center";
-  p.style.backgroundColor="transparent";
-
-  const type=$("backgroundType").value;
-
-  if(type==="solid"){
-    p.style.backgroundColor=rgbToHex(r,g,b);
-
-  }else if(type==="gradient"){
+  Object.assign(p.style,{animation:"none",backgroundImage:"none",backgroundColor:solid,backgroundSize:"cover",backgroundPosition:"center"});
+ 
+  if(type==="gradient"){
     p.style.backgroundImage=getGradient();
-
-  }else if(type==="animated-rgb"){
-    if($("rgbAnimation").value==="true"){
-      const speed=Math.max(
-        2,
-        Math.min(60,Number($("animationSpeed").value)||10)
-      );
-
-      p.style.animation=`namecraftRGB ${speed}s linear infinite`;
-    }else{
-      p.style.backgroundColor=rgbToHex(r,g,b);
-    }
-
+  }else if(type==="animated-rgb"&&$("rgbAnimation").value==="true"){
+    const speed=Math.max(2,Math.min(60,Number($("animationSpeed").value)||10));
+    p.style.animation=`namecraftRGB ${speed}s linear infinite`;
   }else if(type==="image"){
-    const url=$("backgroundImageUrl").value.trim();
-
-    if(url){
-      const overlay=Math.max(
-        0,
-        Math.min(100,Number($("imageOverlay").value)||0)
-      )/100;
-
-      const safeUrl=url.replace(/["\\\n\r]/g,"");
-
-      p.style.backgroundImage=
-        `linear-gradient(rgba(0,0,0,${overlay}),rgba(0,0,0,${overlay})),url("${safeUrl}")`;
-    }else{
-      p.style.backgroundColor=rgbToHex(r,g,b);
-    }
+    const url=$("backgroundImageUrl").value.trim().replace(/["\\\n\r]/g,"");
+    const o=Number($("imageOverlay").value)/100;
+    if(url)p.style.backgroundImage=`linear-gradient(rgba(0,0,0,${o}),rgba(0,0,0,${o})),url("${url}")`;
   }
 }
-
-/* RGB INPUT */
-
+ 
+function setColorSettings(s){
+  Object.entries({...colorDefaults,...s}).forEach(([k,v])=>{if(k in colorDefaults)$(k).value=v});
+  const c=hexToRgb($("rgbColor").value);
+  setRgb(c.r,c.g,c.b);
+}
+ 
 $("rgbColor").addEventListener("input",()=>{
   const c=hexToRgb($("rgbColor").value);
-
-  $("redValue").value=c.r;
-  $("greenValue").value=c.g;
-  $("blueValue").value=c.b;
-
-  updateColorPreview();
+  setRgb(c.r,c.g,c.b);
 });
-
-["redValue","greenValue","blueValue"].forEach(id=>{
-  $(id).addEventListener("input",()=>{
-    const v=["redValue","greenValue","blueValue"]
-      .map(k=>Number($(k).value));
-
-    if(v.some(n=>!Number.isFinite(n)||n<0||n>255)){
-      return;
-    }
-
-    $("rgbColor").value=rgbToHex(...v);
-    updateColorPreview();
-  });
-});
-
-/* HSL */
-
-function hslToRgb(h,s,l){
-  s/=100;
-  l/=100;
-
-  const k=n=>(n+h/30)%12;
-  const a=s*Math.min(l,1-l);
-
-  const f=n=>l-a*Math.max(
-    -1,
-    Math.min(k(n)-3,9-k(n),1)
-  );
-
-  return{
-    r:Math.round(255*f(0)),
-    g:Math.round(255*f(8)),
-    b:Math.round(255*f(4))
-  };
-}
-
-["hueValue","saturationValue","lightnessValue"].forEach(id=>{
-  $(id).addEventListener("input",updateColorPreview);
-});
-
+["redValue","greenValue","blueValue"].forEach(id=>$(id).addEventListener("change",()=>{
+  const v=["redValue","greenValue","blueValue"].map(k=>Math.round(Math.max(0,Math.min(255,Number($(k).value)||0))));
+  setRgb(...v);
+}));
+["hueValue","saturationValue","lightnessValue","gradientColor1","gradientColor2","gradientColor3","gradientAngle",
+ "backgroundType","rgbAnimation","animationSpeed","backgroundImageUrl","imageOverlay"]
+  .forEach(id=>$(id).addEventListener("input",updateColorPreview));
+ 
 $("applyHslButton").addEventListener("click",()=>{
-  const c=hslToRgb(
-    Number($("hueValue").value),
-    Number($("saturationValue").value),
-    Number($("lightnessValue").value)
-  );
-
-  $("redValue").value=c.r;
-  $("greenValue").value=c.g;
-  $("blueValue").value=c.b;
-
-  $("rgbColor").value=rgbToHex(c.r,c.g,c.b);
+  const c=hslToRgb(Number($("hueValue").value),Number($("saturationValue").value),Number($("lightnessValue").value));
   $("backgroundType").value="solid";
-
-  updateColorPreview();
+  setRgb(c.r,c.g,c.b);
 });
-
-/* GRADIENT */
-
-["gradientColor1","gradientColor2","gradientColor3","gradientAngle"].forEach(id=>{
-  $(id).addEventListener("input",updateColorPreview);
+$("applyGradientButton").addEventListener("click",()=>{$("backgroundType").value="gradient";updateColorPreview()});
+ 
+const loadAdvancedColors=()=>loadSetting("saveAdvancedColorButton","advancedColorStatus",async()=>{
+  setColorSettings(await getSetting("website_colors")||{});
 });
-
-$("applyGradientButton").addEventListener("click",()=>{
-  $("backgroundType").value="gradient";
-  updateColorPreview();
-});
-
-/* OTHER PREVIEW CONTROLS */
-
-[
-  "backgroundType",
-  "rgbAnimation",
-  "animationSpeed",
-  "backgroundImageUrl",
-  "imageOverlay"
-].forEach(id=>{
-  $(id).addEventListener("input",updateColorPreview);
-  $(id).addEventListener("change",updateColorPreview);
-});
-
-/* LOAD ADVANCED COLORS */
-
-async function loadAdvancedColors(){
-  try{
-    const saved=await getSetting("website_colors");
-
-    if(saved){
-      setColorSettings(saved);
-    }else{
-      setColorSettings(colorDefaults);
-    }
-
-    $("advancedColorStatus").textContent="Color settings loaded.";
-
-  }catch(e){
-    $("advancedColorStatus").textContent="Load failed: "+e.message;
-  }
-}
-
-/* SAVE ADVANCED COLORS AND SYNC SOLID COLOR */
-
-$("saveAdvancedColorButton").addEventListener("click",async()=>{
-  const s=getColorSettings();
+ 
+$("saveAdvancedColorButton").addEventListener("click",()=>save("saveAdvancedColorButton","advancedColorStatus",async()=>{
+  const s={};
+  Object.keys(colorDefaults).forEach(k=>s[k]=$(k).value);
   const speed=Number(s.animationSpeed);
-  const angle=Number(s.gradientAngle);
-  const overlay=Number(s.imageOverlay);
-
-  if(
-    !Number.isFinite(speed)||speed<2||speed>60||
-    !Number.isFinite(angle)||angle<0||angle>360||
-    !Number.isFinite(overlay)||overlay<0||overlay>100
-  ){
-    $("advancedColorStatus").textContent=
-      "Invalid animation speed, gradient angle or image overlay.";
-    return;
+  if(!(speed>=2&&speed<=60))throw new Error("Animation speed must be between 2 and 60.");
+  if(s.backgroundType==="image"&&!/^https?:\/\/\S+$/i.test(s.backgroundImageUrl.trim()))throw new Error("Enter a valid http/https image URL.");
+  await saveSetting("website_colors",s);
+  if(s.backgroundType==="solid"){
+    const theme=await getSetting("website_theme")||readThemeForm();
+    await saveSetting("website_theme",{...theme,backgroundColor:s.rgbColor});
+    $("backgroundColor").value=s.rgbColor;
   }
-
-  for(const id of [
-    "redValue",
-    "greenValue",
-    "blueValue",
-    "hueValue",
-    "saturationValue",
-    "lightnessValue"
-  ]){
-    const n=Number(s[id]);
-
-    const max={
-      redValue:255,
-      greenValue:255,
-      blueValue:255,
-      hueValue:360,
-      saturationValue:100,
-      lightnessValue:100
-    }[id];
-
-    if(!Number.isFinite(n)||n<0||n>max){
-      $("advancedColorStatus").textContent="Invalid RGB/HSL value: "+id;
-      return;
-    }
-  }
-
-  if(s.backgroundType==="image"&&s.backgroundImageUrl){
-    try{
-      const u=new URL(s.backgroundImageUrl);
-
-      if(!["https:","http:"].includes(u.protocol)){
-        throw new Error();
-      }
-
-    }catch{
-      $("advancedColorStatus").textContent=
-        "Please enter a valid http/https image URL.";
-      return;
-    }
-  }
-
-  $("saveAdvancedColorButton").disabled=true;
-  $("advancedColorStatus").textContent="Saving settings...";
-
-  try{
-    await saveSetting("website_colors",s);
-
-    if(s.backgroundType==="solid"){
-      const theme=await getSetting("website_theme")||readThemeForm();
-
-      theme.backgroundColor=s.rgbColor;
-
-      await saveSetting("website_theme",theme);
-      $("backgroundColor").value=s.rgbColor;
-    }
-
-    const v=await getSetting("website_colors");
-
-    if(!v||v.backgroundType!==s.backgroundType){
-      throw new Error("Saved settings could not be verified.");
-    }
-
-    $("advancedColorStatus").textContent=
-      "✅ RGB/HSL settings saved successfully.";
-
-  }catch(e){
-    console.error(e);
-    $("advancedColorStatus").textContent="❌ Save failed: "+e.message;
-  }finally{
-    $("saveAdvancedColorButton").disabled=false;
-  }
-});
-
-/* RESET COLORS */
-
+  return "Background saved.";
+}));
+ 
 $("resetAdvancedColorButton").addEventListener("click",()=>{
-  if(!confirm("Reset the color customizer to default settings?")){
-    return;
-  }
-
-  setColorSettings(colorDefaults);
-
-  $("advancedColorStatus").textContent=
-    "Default preview restored. Click Save RGB / HSL Settings to save it.";
+  if(!confirm("Reset the background to default settings?"))return;
+  setColorSettings({});
+  $("advancedColorStatus").textContent="Defaults restored in preview. Click Save background to keep them.";
 });
-
-setColorSettings(colorDefaults);
-
-/* OPEN WEBSITE */
-
-$("openWebsiteButton").addEventListener("click",()=>{
-  window.open(
-    "https://monusingh07.github.io/ksrsing.github.io/",
-    "_blank",
-    "noopener,noreferrer"
-  );
+ 
+$("openWebsiteButton").addEventListener("click",()=>window.open(WEBSITE_URL,"_blank","noopener,noreferrer"));
+ 
+/* START */
+setColorSettings({});
+ 
+db.auth.onAuthStateChange(event=>{
+  if(event==="SIGNED_OUT")showLogin();
 });
-
-/* RESTORE SESSION */
-
+ 
 (async function init(){
   try{
     const {data,error}=await db.auth.getSession();
-
     if(error)throw error;
-
-    if(data.session){
-      await enterPanel();
-    }
-
+    if(data.session)await enterPanel();
   }catch(e){
-    loginMessage("Could not check session. Check your internet connection.");
     console.error(e);
+    loginMessage("Could not check session. Check your internet connection.");
   }
 })();
-
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"||!session){
-    $("adminPanel").hidden=true;
-    $("loginScreen").style.display="flex";
-  }
-});
-
 </script>
 </body>
 </html>
-  
-  
+ 
