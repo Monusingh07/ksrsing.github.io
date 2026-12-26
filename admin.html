@@ -85,7 +85,7 @@ main{margin:0 auto;max-width:1180px}
   #adminPanel{display:block}
   aside{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;padding:8px;border-right:0;border-bottom:1px solid var(--line);z-index:5}
   .brand{display:none}
-  aside{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible}
+  aside{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible}
   aside button{flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;font-size:11px}
   aside button.active{box-shadow:inset 0 -3px 0 var(--accent)}
   aside .bottom{grid-column:1/-1;flex-direction:row;justify-content:flex-end;margin:0;border-top:1px solid var(--line);padding-top:4px}
@@ -120,7 +120,6 @@ main{margin:0 auto;max-width:1180px}
     <button type="button" data-view="overview" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</button>
     <button type="button" data-view="names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Names</button>
     <button type="button" data-view="categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Categories</button>
-    <button type="button" data-view="content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Content</button>
     <button type="button" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add name</button>
     <div class="bottom">
       <button type="button" id="openWebsiteButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Open website</button>
@@ -197,26 +196,7 @@ main{margin:0 auto;max-width:1180px}
       <div class="card"><div id="categoryList">Loading categories…</div></div>
     </section>
  
-    <section id="view-content" hidden>
-      <h1>Website content</h1>
-      <div class="card">
-        <form id="contentForm">
-          <label for="siteTitle">Website title</label>
-          <input id="siteTitle" maxlength="160" required>
-          <label for="mainHeading">Main heading</label>
-          <input id="mainHeading" maxlength="200" required>
-          <label for="subtitle">Subtitle</label>
-          <input id="subtitle" maxlength="300" required>
-          <label for="siteDescription">Description</label>
-          <textarea id="siteDescription" maxlength="1000" required></textarea>
-          <button type="submit" id="saveContentButton">Save content</button>
-        </form>
-        <p id="contentStatus" class="muted" role="status"></p>
-      </div>
-    </section>
- 
-    
-  </main>
+    </main>
 </div>
  
 <div id="message" role="status" hidden></div>
@@ -341,7 +321,7 @@ async function loadAll(){
   $("connectionStatus").textContent="Loading data…";
   /* categories first, because the names list shows category names */
   const first=await Promise.allSettled([loadCategories()]);
-  const rest=await Promise.allSettled([loadNames(),loadVisits(),loadContent()]);
+  const rest=await Promise.allSettled([loadNames(),loadVisits()]);
   const failed=[...first,...rest].some(r=>r.status==="rejected");
   $("connectionStatus").textContent=failed?"Some data failed to load. Reload the page to try again.":"Connected";
   $("connectionStatus").className="status "+(failed?"bad":"ok");
@@ -514,75 +494,12 @@ async function deleteName(x){
   await loadNames();
 }
  
-/* VISITS AND SETTINGS */
+/* VISITS */
 async function loadVisits(){
   const {count,error}=await db.from("visits").select("*",{count:"exact",head:true});
   if(error){$("visitCount").textContent="!";throw error}
   $("visitCount").textContent=count??0;
 }
- 
-async function getSetting(key){
-  const {data,error}=await db.from("site_settings").select("value").eq("key",key).maybeSingle();
-  if(error)throw error;
-  return data?data.value:null;
-}
- 
-async function saveSetting(key,value){
-  mustChange(await db.from("site_settings")
-    .upsert({key,value,updated_at:new Date().toISOString()},{onConflict:"key"})
-    .select());
-}
- 
-/* If loading fails, the save button stays off so defaults cannot overwrite saved settings */
-async function loadSetting(buttonId,statusId,load){
-  $(buttonId).disabled=true;
-  $(statusId).textContent="Loading…";
-  try{
-    await load();
-    $(buttonId).disabled=false;
-    $(statusId).textContent="";
-  }catch(e){
-    $(statusId).textContent="Load failed: "+e.message+". Saving is disabled until you reload.";
-    throw e;
-  }
-}
- 
-async function save(buttonId,statusId,action){
-  $(buttonId).disabled=true;
-  $(statusId).textContent="Saving…";
-  try{
-    $(statusId).textContent=await action();
-  }catch(e){
-    console.error(e);
-    $(statusId).textContent="Save failed: "+e.message;
-  }finally{
-    $(buttonId).disabled=false;
-  }
-}
- 
-/* CONTENT */
-const loadContent=()=>loadSetting("saveContentButton","contentStatus",async()=>{
-  const s=await getSetting("website_content")||{};
-  const t=await getSetting("website_theme")||{};
-  $("siteTitle").value=s.siteTitle||"NameCraft - Stylish Name Generator";
-  $("mainHeading").value=s.mainHeading||t.heroHeading||"Create Your Perfect Name";
-  $("subtitle").value=s.subtitle||t.heroSubtitle||"Create your perfect stylish name.";
-  $("siteDescription").value=s.siteDescription||"Free stylish name generator with gaming, cool, royal, fire and danger names.";
-});
- 
-$("contentForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  save("saveContentButton","contentStatus",async()=>{
-    const value={};
-    ["siteTitle","mainHeading","subtitle","siteDescription"].forEach(id=>value[id]=$(id).value.trim());
-    if(Object.values(value).some(v=>!v))throw new Error("Please fill in all fields.");
-    await saveSetting("website_content",value);
-    /* keep the theme's copy of the heading the same */
-    const theme=await getSetting("website_theme");
-    if(theme)await saveSetting("website_theme",{...theme,heroHeading:value.mainHeading,heroSubtitle:value.subtitle});
-    return "Content saved.";
-  });
-});
  
 /* START */
 db.auth.onAuthStateChange(event=>{
