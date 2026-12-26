@@ -14,8 +14,6 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-ap
 h1,h2,h3{margin:0 0 12px;line-height:1.3}
 h1{font-size:22px}h2{font-size:17px}h3{font-size:14px}
 input,textarea,select{width:100%;padding:10px 12px;margin:5px 0 14px;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit}
-input[type=color]{height:44px;padding:4px;cursor:pointer}
-input[type=range]{accent-color:var(--accent);padding:0}
 textarea{min-height:90px;resize:vertical}
 label{display:block;font-size:13px;color:var(--muted)}
 button{border:1px solid var(--accent);border-radius:8px;padding:9px 16px;background:var(--accent);color:var(--accent-text);font:600 14px system-ui,sans-serif;cursor:pointer}
@@ -52,8 +50,6 @@ main{padding:28px;max-width:1100px;width:100%}
 .bar i{display:block;height:100%;background:var(--accent)}
 #message{position:fixed;right:16px;bottom:16px;z-index:20;max-width:min(380px,calc(100% - 32px));padding:12px 16px;background:#2a2e37;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:8px;overflow-wrap:anywhere}
 #message.error{border-left-color:var(--danger)}
-#colorLivePreview{min-height:170px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;text-shadow:0 1px 4px #000}
-@keyframes namecraftRGB{0%,100%{background-color:rgb(255,0,80)}25%{background-color:rgb(100,0,255)}50%{background-color:rgb(0,180,255)}75%{background-color:rgb(0,220,130)}}
  
 /* polish */
 body{-webkit-font-smoothing:antialiased}
@@ -125,7 +121,7 @@ main{margin:0 auto;max-width:1180px}
     <button type="button" data-view="names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Names</button>
     <button type="button" data-view="categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Categories</button>
     <button type="button" data-view="content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Content</button>
-    <button type="button" data-view="appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"/></svg>Appearance</button>
+    <button type="button" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add name</button>
     <div class="bottom">
       <button type="button" id="openWebsiteButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Open website</button>
       <button type="button" id="logoutButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Log out</button>
@@ -154,10 +150,9 @@ main{margin:0 auto;max-width:1180px}
       </div>
     </section>
  
-    <section id="view-names" hidden>
-      <h1>Names</h1>
-      <div class="two">
-        <div class="card">
+    <section id="view-add" hidden>
+      <h1>Add name</h1>
+      <div class="card">
           <h2 id="nameFormTitle">Add stylish name</h2>
           <form id="nameForm">
             <input id="editId" type="hidden">
@@ -173,6 +168,11 @@ main{margin:0 auto;max-width:1180px}
             </div>
           </form>
         </div>
+    </section>
+ 
+    <section id="view-names" hidden>
+      <h1>Names</h1>
+      
         <div class="card">
           <h2>All names</h2>
           <input id="nameSearch" type="search" placeholder="Search names or styles" aria-label="Search names">
@@ -183,7 +183,6 @@ main{margin:0 auto;max-width:1180px}
           </div>
           <p class="muted">Search covers the latest 1,000 records.</p>
         </div>
-      </div>
     </section>
  
     <section id="view-categories" hidden>
@@ -216,93 +215,7 @@ main{margin:0 auto;max-width:1180px}
       </div>
     </section>
  
-    <section id="view-appearance" hidden>
-      <h1>Appearance</h1>
-      <div class="two">
-        <div class="card">
-          <h2>Theme</h2>
-          <label for="themePreset">Preset</label>
-          <select id="themePreset">
-            <option value="graphite">Graphite / Gold</option>
-            <option value="purple">Purple / Cyan</option>
-            <option value="blue">Blue</option>
-            <option value="green">Green</option>
-          </select>
-          <div class="fields">
-            <label>Primary<input id="primaryColor" type="color" value="#8b75ff"></label>
-            <label>Secondary<input id="secondaryColor" type="color" value="#00eaff"></label>
-            <label>Background<input id="backgroundColor" type="color" value="#080b22"></label>
-            <label>Text<input id="textColor" type="color" value="#f8f7ff"></label>
-            <label>Name card<input id="cardColor" type="color" value="#11142a"></label>
-          </div>
-          <label for="defaultMode">Default mode</label>
-          <select id="defaultMode"><option value="dark">Dark</option><option value="light">Light</option></select>
-          <label for="buttonRadius">Button corner radius (px)</label>
-          <input id="buttonRadius" type="number" min="0" max="40" value="12">
-          <label for="cardRadius">Card corner radius (px)</label>
-          <input id="cardRadius" type="number" min="0" max="40" value="17">
-          <button id="saveThemeButton" type="button">Save theme</button>
-          <p id="themeStatus" class="muted" role="status"></p>
-        </div>
- 
-        <div class="card">
-          <h2>Background</h2>
-          <div id="colorLivePreview"><div><h3>NameCraft</h3><p>Live background preview</p></div></div>
-          <p></p>
-          <label for="backgroundType">Background type</label>
-          <select id="backgroundType">
-            <option value="solid">Solid color</option>
-            <option value="gradient">Gradient</option>
-            <option value="animated-rgb">Animated RGB</option>
-            <option value="image">Image</option>
-          </select>
- 
-          <h3>RGB</h3>
-          <label for="rgbColor">Color</label>
-          <input type="color" id="rgbColor" value="#080b22">
-          <div class="fields">
-            <label>Red<input type="number" id="redValue" min="0" max="255" value="8"></label>
-            <label>Green<input type="number" id="greenValue" min="0" max="255" value="11"></label>
-            <label>Blue<input type="number" id="blueValue" min="0" max="255" value="34"></label>
-          </div>
-          <p id="rgbOutput" class="muted"></p>
- 
-          <h3>HSL</h3>
-          <label for="hueValue">Hue</label><input type="range" id="hueValue" min="0" max="360" value="234">
-          <label for="saturationValue">Saturation</label><input type="range" id="saturationValue" min="0" max="100" value="62">
-          <label for="lightnessValue">Lightness</label><input type="range" id="lightnessValue" min="0" max="100" value="8">
-          <p id="hslOutput" class="muted"></p>
-          <p><button id="applyHslButton" type="button" class="secondary">Apply HSL color</button></p>
- 
-          <h3>Gradient</h3>
-          <div class="fields">
-            <label>Color 1<input type="color" id="gradientColor1" value="#8b75ff"></label>
-            <label>Color 2<input type="color" id="gradientColor2" value="#00eaff"></label>
-            <label>Color 3<input type="color" id="gradientColor3" value="#080b22"></label>
-          </div>
-          <label for="gradientAngle">Angle</label><input type="range" id="gradientAngle" min="0" max="360" value="135">
-          <p id="gradientOutput" class="muted"></p>
-          <p><button id="applyGradientButton" type="button" class="secondary">Use gradient</button></p>
- 
-          <h3>Animation</h3>
-          <label for="rgbAnimation">RGB animation</label>
-          <select id="rgbAnimation"><option value="true">Enabled</option><option value="false">Disabled</option></select>
-          <label for="animationSpeed">Speed in seconds (lower is faster)</label>
-          <input type="number" id="animationSpeed" min="2" max="60" value="10">
- 
-          <h3>Image</h3>
-          <label for="backgroundImageUrl">Image URL</label>
-          <input type="url" id="backgroundImageUrl" placeholder="https://example.com/background.jpg">
-          <label for="imageOverlay">Dark overlay</label><input type="range" id="imageOverlay" min="0" max="100" value="35">
- 
-          <div class="actions">
-            <button id="saveAdvancedColorButton" type="button">Save background</button>
-            <button id="resetAdvancedColorButton" type="button" class="secondary">Reset defaults</button>
-          </div>
-          <p id="advancedColorStatus" class="muted" role="status"></p>
-        </div>
-      </div>
-    </section>
+    
   </main>
 </div>
  
@@ -371,7 +284,7 @@ function showView(view){
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
  
 $("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
-$("quickAddButton").addEventListener("click",()=>{showView("names");resetNameForm();$("nameInput").focus()});
+$("quickAddButton").addEventListener("click",()=>{showView("add");resetNameForm();$("nameInput").focus()});
  
 /* AUTH */
 function showLogin(text){
@@ -428,7 +341,7 @@ async function loadAll(){
   $("connectionStatus").textContent="Loading data…";
   /* categories first, because the names list shows category names */
   const first=await Promise.allSettled([loadCategories()]);
-  const rest=await Promise.allSettled([loadNames(),loadVisits(),loadContent(),loadTheme(),loadAdvancedColors()]);
+  const rest=await Promise.allSettled([loadNames(),loadVisits(),loadContent()]);
   const failed=[...first,...rest].some(r=>r.status==="rejected");
   $("connectionStatus").textContent=failed?"Some data failed to load. Reload the page to try again.":"Connected";
   $("connectionStatus").className="status "+(failed?"bad":"ok");
@@ -568,6 +481,7 @@ $("nameForm").addEventListener("submit",e=>{
       :await db.from("names").insert(row).select());
     resetNameForm();
     showMessage(id?"Name updated.":"Name added.");
+    if(id)showView("names");
     await loadNames();
   });
 });
@@ -577,10 +491,10 @@ function editName(x){
   $("nameInput").value=x.name||"";
   $("styleInput").value=x.style||"";
   $("nameCategory").value=x.category||"";
+  showView("add");
   $("nameFormTitle").textContent="Edit stylish name";
   $("saveNameButton").textContent="Save changes";
   $("cancelEditButton").hidden=false;
-  $("nameFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
 }
  
 function resetNameForm(){
@@ -590,7 +504,7 @@ function resetNameForm(){
   $("saveNameButton").textContent="Add name";
   $("cancelEditButton").hidden=true;
 }
-$("cancelEditButton").addEventListener("click",resetNameForm);
+$("cancelEditButton").addEventListener("click",()=>{resetNameForm();showView("names")});
  
 async function deleteName(x){
   if(!confirm('Delete "'+x.name+'" permanently?'))return;
@@ -664,176 +578,13 @@ $("contentForm").addEventListener("submit",e=>{
     if(Object.values(value).some(v=>!v))throw new Error("Please fill in all fields.");
     await saveSetting("website_content",value);
     /* keep the theme's copy of the heading the same */
-    const theme=await getSetting("website_theme")||readThemeForm();
-    await saveSetting("website_theme",{...theme,heroHeading:value.mainHeading,heroSubtitle:value.subtitle});
+    const theme=await getSetting("website_theme");
+    if(theme)await saveSetting("website_theme",{...theme,heroHeading:value.mainHeading,heroSubtitle:value.subtitle});
     return "Content saved.";
   });
 });
  
-/* THEME */
-const themeKeys=["primaryColor","secondaryColor","backgroundColor","textColor","cardColor","defaultMode","buttonRadius","cardRadius"];
- 
-function readThemeForm(){
-  const t={preset:$("themePreset").value};
-  themeKeys.forEach(k=>t[k]=$(k).value);
-  t.buttonRadius=Number(t.buttonRadius);
-  t.cardRadius=Number(t.cardRadius);
-  return t;
-}
- 
-const loadTheme=()=>loadSetting("saveThemeButton","themeStatus",async()=>{
-  const v=await getSetting("website_theme");
-  if(!v)return;
-  if(v.preset)$("themePreset").value=v.preset;
-  themeKeys.forEach(k=>{if(v[k]!==undefined)$(k).value=v[k]});
-});
- 
-$("themePreset").addEventListener("change",()=>{
-  const presets={
-    graphite:["#c9a15a","#8f9db3","#15171c","#e4e5e9","#1d2027"],
-    purple:["#8b75ff","#00eaff","#080b22","#f8f7ff","#11142a"],
-    blue:["#3987ff","#00d9ff","#071426","#f8f7ff","#0f2138"],
-    green:["#26c281","#a4ff70","#071b17","#f8f7ff","#0f2a24"]
-  };
-  ["primaryColor","secondaryColor","backgroundColor","textColor","cardColor"]
-    .forEach((id,i)=>$(id).value=presets[$("themePreset").value][i]);
-});
- 
-$("saveThemeButton").addEventListener("click",()=>save("saveThemeButton","themeStatus",async()=>{
-  const theme=readThemeForm();
-  if([theme.buttonRadius,theme.cardRadius].some(n=>!Number.isFinite(n)||n<0||n>40))throw new Error("Radius must be between 0 and 40.");
-  const old=await getSetting("website_theme")||{};
-  await saveSetting("website_theme",{...old,...theme});
- 
-  const colors=await getSetting("website_colors")||{};
-  if(colors.backgroundType&&colors.backgroundType!=="solid"){
-    return "Theme saved. The website background is still set to "+colors.backgroundType+".";
-  }
-  const rgb=hexToRgb(theme.backgroundColor);
-  await saveSetting("website_colors",{...colors,backgroundType:"solid",rgbColor:theme.backgroundColor,
-    redValue:String(rgb.r),greenValue:String(rgb.g),blueValue:String(rgb.b)});
-  $("backgroundType").value="solid";
-  setRgb(rgb.r,rgb.g,rgb.b);
-  return "Theme and background saved.";
-}));
- 
-/* BACKGROUND */
-const colorDefaults={
-  backgroundType:"solid",rgbColor:"#080b22",redValue:8,greenValue:11,blueValue:34,
-  hueValue:234,saturationValue:62,lightnessValue:8,
-  gradientColor1:"#8b75ff",gradientColor2:"#00eaff",gradientColor3:"#080b22",gradientAngle:135,
-  rgbAnimation:"true",animationSpeed:10,backgroundImageUrl:"",imageOverlay:35
-};
- 
-function hexToRgb(hex){
-  const v=String(hex||"#000000").replace("#","");
-  return{r:parseInt(v.slice(0,2),16)||0,g:parseInt(v.slice(2,4),16)||0,b:parseInt(v.slice(4,6),16)||0};
-}
- 
-const rgbToHex=(r,g,b)=>"#"+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,Number(v)||0))).toString(16).padStart(2,"0")).join("");
- 
-function rgbToHsl(r,g,b){
-  r/=255;g/=255;b/=255;
-  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
-  let h=0;
-  if(d){
-    h=max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4;
-  }
-  return{h:Math.round(h*60),s:Math.round(d?d/(1-Math.abs(2*l-1))*100:0),l:Math.round(l*100)};
-}
- 
-function hslToRgb(h,s,l){
-  s/=100;l/=100;
-  const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
-  const f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1))));
-  return{r:f(0),g:f(8),b:f(4)};
-}
- 
-/* Keeps the picker, RGB boxes and HSL sliders showing the same color */
-function setRgb(r,g,b){
-  $("redValue").value=r;$("greenValue").value=g;$("blueValue").value=b;
-  $("rgbColor").value=rgbToHex(r,g,b);
-  const c=rgbToHsl(r,g,b);
-  $("hueValue").value=c.h;$("saturationValue").value=c.s;$("lightnessValue").value=c.l;
-  updateColorPreview();
-}
- 
-const getGradient=()=>`linear-gradient(${Number($("gradientAngle").value)}deg, ${$("gradientColor1").value}, ${$("gradientColor2").value}, ${$("gradientColor3").value})`;
- 
-function updateColorPreview(){
-  const p=$("colorLivePreview"),type=$("backgroundType").value,solid=$("rgbColor").value;
-  $("rgbOutput").textContent=`rgb(${$("redValue").value}, ${$("greenValue").value}, ${$("blueValue").value})`;
-  $("hslOutput").textContent=`hsl(${$("hueValue").value}, ${$("saturationValue").value}%, ${$("lightnessValue").value}%)`;
-  $("gradientOutput").textContent=getGradient();
-  Object.assign(p.style,{animation:"none",backgroundImage:"none",backgroundColor:solid,backgroundSize:"cover",backgroundPosition:"center"});
- 
-  if(type==="gradient"){
-    p.style.backgroundImage=getGradient();
-  }else if(type==="animated-rgb"&&$("rgbAnimation").value==="true"){
-    const speed=Math.max(2,Math.min(60,Number($("animationSpeed").value)||10));
-    p.style.animation=`namecraftRGB ${speed}s linear infinite`;
-  }else if(type==="image"){
-    const url=$("backgroundImageUrl").value.trim().replace(/["\\\n\r]/g,"");
-    const o=Number($("imageOverlay").value)/100;
-    if(url)p.style.backgroundImage=`linear-gradient(rgba(0,0,0,${o}),rgba(0,0,0,${o})),url("${url}")`;
-  }
-}
- 
-function setColorSettings(s){
-  Object.entries({...colorDefaults,...s}).forEach(([k,v])=>{if(k in colorDefaults)$(k).value=v});
-  const c=hexToRgb($("rgbColor").value);
-  setRgb(c.r,c.g,c.b);
-}
- 
-$("rgbColor").addEventListener("input",()=>{
-  const c=hexToRgb($("rgbColor").value);
-  setRgb(c.r,c.g,c.b);
-});
-["redValue","greenValue","blueValue"].forEach(id=>$(id).addEventListener("change",()=>{
-  const v=["redValue","greenValue","blueValue"].map(k=>Math.round(Math.max(0,Math.min(255,Number($(k).value)||0))));
-  setRgb(...v);
-}));
-["hueValue","saturationValue","lightnessValue","gradientColor1","gradientColor2","gradientColor3","gradientAngle",
- "backgroundType","rgbAnimation","animationSpeed","backgroundImageUrl","imageOverlay"]
-  .forEach(id=>$(id).addEventListener("input",updateColorPreview));
- 
-$("applyHslButton").addEventListener("click",()=>{
-  const c=hslToRgb(Number($("hueValue").value),Number($("saturationValue").value),Number($("lightnessValue").value));
-  $("backgroundType").value="solid";
-  setRgb(c.r,c.g,c.b);
-});
-$("applyGradientButton").addEventListener("click",()=>{$("backgroundType").value="gradient";updateColorPreview()});
- 
-const loadAdvancedColors=()=>loadSetting("saveAdvancedColorButton","advancedColorStatus",async()=>{
-  setColorSettings(await getSetting("website_colors")||{});
-});
- 
-$("saveAdvancedColorButton").addEventListener("click",()=>save("saveAdvancedColorButton","advancedColorStatus",async()=>{
-  const s={};
-  Object.keys(colorDefaults).forEach(k=>s[k]=$(k).value);
-  const speed=Number(s.animationSpeed);
-  if(!(speed>=2&&speed<=60))throw new Error("Animation speed must be between 2 and 60.");
-  if(s.backgroundType==="image"&&!/^https?:\/\/\S+$/i.test(s.backgroundImageUrl.trim()))throw new Error("Enter a valid http/https image URL.");
-  await saveSetting("website_colors",s);
-  if(s.backgroundType==="solid"){
-    const theme=await getSetting("website_theme")||readThemeForm();
-    await saveSetting("website_theme",{...theme,backgroundColor:s.rgbColor});
-    $("backgroundColor").value=s.rgbColor;
-  }
-  return "Background saved.";
-}));
- 
-$("resetAdvancedColorButton").addEventListener("click",()=>{
-  if(!confirm("Reset the background to default settings?"))return;
-  setColorSettings({});
-  $("advancedColorStatus").textContent="Defaults restored in preview. Click Save background to keep them.";
-});
- 
-$("openWebsiteButton").addEventListener("click",()=>window.open(WEBSITE_URL,"_blank","noopener,noreferrer"));
- 
 /* START */
-setColorSettings({});
- 
 db.auth.onAuthStateChange(event=>{
   if(event==="SIGNED_OUT")showLogin();
 });
