@@ -316,6 +316,11 @@ $("logoutButton").addEventListener("click",async()=>{
   showView("overview");
   showLogin("Logged out.");
 });
+
+ $("openWebsiteButton").addEventListener("click", () => {
+  window.open(WEBSITE_URL, "_blank", "noopener,noreferrer");
+});
+
  
 async function loadAll(){
   $("connectionStatus").textContent="Loading data…";
