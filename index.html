@@ -642,6 +642,44 @@ details p {
     color: #1d4ed8;
     text-decoration: underline
 }
+/* live preview */
+.preview {
+    margin-top: 18px;
+    padding: 14px;
+    background: var(--card-color);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius)
+}
+ 
+.preview-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 10px
+}
+ 
+#livePreview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+    margin: 0
+}
+ 
+.preview-item {
+    padding: 10px;
+    font: inherit;
+    font-size: 21px;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: var(--button-radius);
+    cursor: pointer;
+    overflow-wrap: anywhere
+}
+ 
+.preview-item:hover {
+    border-color: var(--primary-color)
+}
 </style>
 </head>
  
@@ -667,7 +705,10 @@ details p {
 <input type="text" id="nameInput" placeholder="Enter your name" aria-label="Your name">
 <button id="generateBtn">Generate</button>
 </div>
-<div id="livePreview">Your Name</div>
+<div class="preview">
+<div class="preview-label">LIVE PREVIEW</div>
+<div id="livePreview"></div>
+</div>
 </section>
  
  
@@ -1874,27 +1915,9 @@ function renderDatabasePage(){
 }
  
  
-// database
-
-
-const SUPABASE_URL =
-"https://ujpzkpeslemcuizylymi.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
-"sb_publishable_oT5xR6-pXK9vM9jlxvhydA_CgZs1qAB";
-
-const supabaseClient =
-window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
-
-
-
-// database
  
-
-
+ 
+ 
 function createDatabaseCard(item){
  
     const grid =
@@ -3228,47 +3251,28 @@ document.getElementById(
 ========================================================= */
  
 function updateLivePreview(){
- 
-    const input =
-    document.getElementById(
-        "nameInput"
-    );
- 
-    const preview =
-    document.getElementById(
-        "livePreview"
-    );
- 
-    if(!input || !preview){
-        return;
-    }
- 
- 
-    const text =
-    input.value.trim() ||
-    "Your Name";
- 
- 
-    if(
-        allDatabaseNames.length > 0
-    ){
- 
-        preview.textContent =
-        renderDatabaseStyle(
-            allDatabaseNames[0],
-            text
-        );
- 
-    }
-    else{
- 
-        preview.textContent =
-        text;
- 
-    }
- 
+    const box = document.getElementById("livePreview");
+    const text = document.getElementById("nameInput").value.trim() || "Your Name";
+    const looks = [
+        ["bold", "★ ", " ★"],
+        ["boldScript", "", ""],
+        ["boldFraktur", "꧁", "꧂"],
+        ["double", "『", "』"],
+        ["circled", "", ""],
+        ["smallcaps", "亗 ", " 亗"]
+    ];
+    box.innerHTML = "";
+    looks.forEach(function(look){
+        const value = look[1] + applyUnicodeFont(text, unicodeFonts[look[0]].sample) + look[2];
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "preview-item";
+        item.title = "Tap to copy";
+        item.textContent = value;
+        item.onclick = function(){ copyName(value); };
+        box.appendChild(item);
+    });
 }
- 
  
 document.getElementById(
     "nameInput"
@@ -3842,6 +3846,7 @@ async function loadDynamicTheme() {
  
 document.addEventListener("DOMContentLoaded", async () => {
     renderFavorites();
+    updateLivePreview();
     await loadUISettings();
  
     await loadCategoriesFromDatabase();
